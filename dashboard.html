@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Transaction Dashboard - Certificate Registry</title>
+    <style>
+        :root {
+            --primary-color: #00d4ff;
+            --secondary-color: #0096c7;
+            --success-color: #00ff88;
+            --warning-color: #ffd700;
+            --error-color: #ff6b6b;
+            --bg-primary: #1e1e1e;
+            --bg-secondary: #2a2a2a;
+            --bg-tertiary: #232a35;
+            --text-primary: #ffffff;
+            --text-secondary: #e0e0e0;
+            --text-muted: #b0b0b0;
+            --border-color: #444444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a, #1a1a2e);
+            color: var(--text-secondary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: linear-gradient(145deg, var(--bg-primary), var(--bg-secondary));
+            padding: 35px;
+            border-radius: 14px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, .5);
+            animation: fadeIn .9s ease-out;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            color: var(--text-primary);
+            border-bottom: 4px solid var(--primary-color);
+            display: inline-block;
+            padding-bottom: 6px;
+            width: 100%;
+        }
+
+        /* Navigation */
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .nav-button {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: #000;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-decoration: none;
+        }
+
+        .nav-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(135deg, #00e5ff, #00a8e8);
+        }
+
+        /* Network Info */
+        .network-info {
+            background: linear-gradient(135deg, #2a2a3e, #1a1a2e);
+            border: 1px solid var(--primary-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            font-size: .95rem;
+            color: #b0e0ff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .network-badge {
+            background: rgba(0, 212, 255, 0.2);
+            color: var(--primary-color);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+        }
+
+        .contract-address {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        .contract-address a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .contract-address a:hover {
+            text-decoration: underline;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(145deg, #2a2535, #3a2f3f);
+            border: 1px solid var(--warning-color);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, .1);
+            transition: transform .3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 120px;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 20px rgba(255, 215, 0, .2);
+        }
+
+        .stat-card h3 {
+            margin: 0 0 10px;
+            font-size: 0.9rem;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-card .value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--warning-color);
+            font-family: 'Segoe UI', Arial, sans-serif;
+            letter-spacing: 0.02em;
+            line-height: 1.2;
+            min-height: 2.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+        }
+
+        /* Controls Section */
+        .controls-section {
+            background: linear-gradient(145deg, var(--bg-tertiary), #2d3642);
+            border: 1px solid var(--primary-color);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0, 212, 255, .1);
+        }
+
+        .controls-section h2 {
+            margin: 0 0 20px;
+            font-size: 1.4rem;
+            color: var(--text-primary);
+            border-left: 4px solid var(--primary-color);
+            padding-left: 10px;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .control-group label {
+            color: var(--success-color);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .control-group input,
+        .control-group select {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .control-group input:focus,
+        .control-group select:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 10px rgba(0, 212, 255, .3);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform .2s ease, background .25s ease, box-shadow .3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: #555;
+            color: #999;
+            cursor: not-allowed;
+            opacity: .6;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: #000;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--success-color), var(--primary-color));
+            color: #000;
+        }
+
+        /* Transactions Section */
+        .transactions-section {
+            background: linear-gradient(145deg, var(--bg-tertiary), #2d3642);
+            border: 1px solid var(--primary-color);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0, 212, 255, .1);
+        }
+
+        .transactions-section h2 {
+            margin: 0 0 20px;
+            font-size: 1.4rem;
+            color: var(--text-primary);
+            border-left: 4px solid var(--primary-color);
+            padding-left: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .transaction-count {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: normal;
+        }
+
+        /* Table Styles */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, .2);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-primary);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #2a2a3e, #1e1e2e);
+        }
+
+        th {
+            padding: 12px;
+            text-align: left;
+            color: var(--success-color);
+            font-weight: 600;
+            font-size: .9rem;
+            border-bottom: 2px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: .9rem;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        .tx-link {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-family: monospace;
+            font-size: .85rem;
+        }
+
+        .tx-link:hover {
+            text-decoration: underline;
+        }
+
+        .addr-link {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-family: monospace;
+            font-size: .85rem;
+        }
+
+        .addr-link:hover {
+            text-decoration: underline;
+        }
+
+        .method-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            font-family: monospace;
+            white-space: nowrap;
+        }
+
+        .method-issue {
+            background: rgba(0, 255, 136, 0.2);
+            color: var(--success-color);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .method-revoke {
+            background: rgba(255, 107, 107, 0.2);
+            color: var(--error-color);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+        }
+
+        .method-transfer {
+            background: rgba(255, 215, 0, 0.2);
+            color: var(--warning-color);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .method-admin {
+            background: rgba(0, 212, 255, 0.2);
+            color: var(--primary-color);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+        }
+
+        .method-unknown {
+            background: rgba(176, 176, 176, 0.2);
+            color: var(--text-muted);
+            border: 1px solid rgba(176, 176, 176, 0.3);
+        }
+
+        /* Loading and Messages */
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #333;
+            border-top: 4px solid var(--warning-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        .error-message {
+            background: linear-gradient(135deg, #4d1a1a, #3a0f0f);
+            color: var(--error-color);
+            border: 1px solid var(--error-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .info-message {
+            background: linear-gradient(135deg, #1a2d4d, #0f1f3a);
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .pagination button {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background: var(--bg-tertiary);
+            border-color: var(--primary-color);
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination .active {
+            background: var(--primary-color);
+            color: #000;
+            border-color: var(--primary-color);
+        }
+
+        .pagination-info {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Animations */
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .network-info {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .transactions-section h2 {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .table-container {
+                font-size: 0.8rem;
+            }
+
+            th,
+            td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Transaction Dashboard</h1>
+
+        <div class="network-info">
+            <div>
+                <span class="network-badge">Sepolia Testnet</span>
+                <span class="contract-address">Contract:
+                    <a href="https://sepolia.etherscan.io/address/0xcca7efb406102da9d4cd2a71e8036386269585d0"
+                        target="_blank">
+                        0xcca7...5d0</a>
+                </span>
+            </div>
+            <div id="lastUpdated">Last updated: -</div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Transactions</h3>
+                <div class="value" id="totalTransactions">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Issued Certificates</h3>
+                <div class="value" id="issuedCount">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Revoked Certificates</h3>
+                <div class="value" id="revokedCount">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Transferred Certificates</h3>
+                <div class="value" id="transferredCount">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Admin Operations</h3>
+                <div class="value" id="adminCount">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Unique Addresses</h3>
+                <div class="value" id="uniqueAddresses">-</div>
+            </div>
+        </div>
+
+        <div class="controls-section">
+            <h2>Filter Transactions</h2>
+            <div class="controls-grid">
+                <div class="control-group">
+                    <label for="methodFilter">Method</label>
+                    <select id="methodFilter">
+                        <option value="">All Methods</option>
+                        <option value="issueCertificate">Issue Certificate</option>
+                        <option value="revokeCertificate">Revoke Certificate</option>
+                        <option value="transferCertificate">Transfer Certificate</option>
+                        <option value="addAdmin">Add Admin</option>
+                        <option value="removeAdmin">Remove Admin</option>
+                        <option value="transferOwnership">Transfer Ownership</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="addressFilter">Address</label>
+                    <input type="text" id="addressFilter" placeholder="Filter by address (0x...)">
+                </div>
+                <div class="control-group">
+                    <label for="dateRangeFilter">Date Range</label>
+                    <select id="dateRangeFilter" onchange="handleDateRangeChange()">
+                        <option value="">Custom Range</option>
+                        <option value="today">Today</option>
+                        <option value="yesterday">Yesterday</option>
+                        <option value="last7days">Last 7 Days</option>
+                        <option value="last30days">Last 30 Days</option>
+                        <option value="last90days">Last 90 Days</option>
+                        <option value="thisweek">This Week</option>
+                        <option value="lastweek">Last Week</option>
+                        <option value="thismonth">This Month</option>
+                        <option value="lastmonth">Last Month</option>
+                        <option value="thisyear">This Year</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="dateFromFilter">From Date</label>
+                    <input type="date" id="dateFromFilter">
+                </div>
+                <div class="control-group">
+                    <label for="dateToFilter">To Date</label>
+                    <input type="date" id="dateToFilter">
+                </div>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="applyFilters()">
+                    🔍 Apply Filters
+                </button>
+                <button class="btn btn-secondary" onclick="clearFilters()">
+                    🔄 Clear Filters
+                </button>
+                <button class="btn btn-secondary" onclick="exportData()">
+                    📊 Export Data
+                </button>
+            </div>
+        </div>
+
+        <div class="transactions-section">
+            <h2>
+                All Transactions
+                <span class="transaction-count" id="transactionCount">Loading...</span>
+            </h2>
+            <div id="transactionsLoading" class="loading" style="display:none;">
+                <div class="spinner"></div>
+                <p>Loading transaction data from blockchain...</p>
+            </div>
+            <div id="transactionsContent"></div>
+            <div class="pagination" id="pagination"></div>
+        </div>
+
+        <div class="nav-container" style="margin-top: 30px; border-top: 1px solid #333; padding-top: 20px;">
+            <a href="index.html" class="nav-button">Certificate Verification</a>
+            <a href="manufacturer.html" class="nav-button">Manufacturer Portal</a>
+            <a href="distributor.html" class="nav-button">Distributor/Consumer Portal</a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+    <script>
+        // Configuration
+        const ETHERSCAN_API_KEY = '93QGAW3UHDGGIUKTCRXW5J3ZJK25H3IR5S';
+        const ETHERSCAN_API = 'https://api.etherscan.io/v2/api';
+        const CONTRACT_ADDRESS = '0xcca7efb406102da9d4cd2a71e8036386269585d0';
+
+        // State
+        let allTransactions = [];
+        let filteredTransactions = [];
+        let currentPage = 1;
+        const transactionsPerPage = 25;
+
+        // Method signatures (first 4 bytes of function selector)
+        const METHOD_SIGNATURES = {
+            '0x8da5cb5b': 'owner',
+            '0x24d7806c': 'isAdmin',
+            '0x7b103999': 'getAllAdminInfo',
+            '0x1e7663bc': 'getCertificate',
+            '0x4f558e79': 'getCertificateFull',
+            '0x6352211e': 'ownerOfCertificate',
+            '0x095ea7b3': 'issueCertificate',
+            '0x74a8f103': 'revokeCertificate',
+            '0x23b872dd': 'transferCertificate',
+            '0x70480275': 'addAdmin',
+            '0x1785f53c': 'removeAdmin',
+            '0xf2fde38b': 'transferOwnership',
+            '0x40c10f19': 'updateCertificateMetadata'
+        };
+
+        // Utility functions
+        function shortAddr(addr) {
+            return addr ? addr.slice(0, 6) + '…' + addr.slice(-4) : '-';
+        }
+
+        function txLink(hash) {
+            return `<a class="tx-link" href="https://sepolia.etherscan.io/tx/${hash}" target="_blank">${hash.slice(0, 10)}…</a>`;
+        }
+
+        function addrLink(addr) {
+            return `<a class="addr-link" href="https://sepolia.etherscan.io/address/${addr}" target="_blank">${shortAddr(addr)}</a>`;
+        }
+
+        function formatTimeAgo(ts) {
+            const now = Math.floor(Date.now() / 1000), d = now - ts;
+            if (d < 60) return `${d}s ago`;
+            if (d < 3600) return `${Math.floor(d / 60)}m ago`;
+            if (d < 86400) return `${Math.floor(d / 3600)}h ago`;
+            return `${Math.floor(d / 86400)}d ago`;
+        }
+
+        function formatDateTime(ts) {
+            return new Date(ts * 1000).toLocaleString();
+        }
+
+        function handleDateRangeChange() {
+            const dateRangeFilter = document.getElementById('dateRangeFilter');
+            const dateFromFilter = document.getElementById('dateFromFilter');
+            const dateToFilter = document.getElementById('dateToFilter');
+            
+            const selectedRange = dateRangeFilter.value;
+            const now = new Date();
+            let fromDate = null;
+            let toDate = null;
+            
+            switch (selectedRange) {
+                case 'today':
+                    fromDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                    toDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+                    break;
+                    
+                case 'yesterday':
+                    const yesterday = new Date(now);
+                    yesterday.setDate(yesterday.getDate() - 1);
+                    fromDate = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate());
+                    toDate = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate(), 23, 59, 59);
+                    break;
+                    
+                case 'last7days':
+                    fromDate = new Date(now);
+                    fromDate.setDate(fromDate.getDate() - 7);
+                    fromDate.setHours(0, 0, 0, 0);
+                    toDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+                    break;
+                    
+                case 'last30days':
+                    fromDate = new Date(now);
+                    fromDate.setDate(fromDate.getDate() - 30);
+                    fromDate.setHours(0, 0, 0, 0);
+                    toDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+                    break;
+                    
+                case 'last90days':
+                    fromDate = new Date(now);
+                    fromDate.setDate(fromDate.getDate() - 90);
+                    fromDate.setHours(0, 0, 0, 0);
+                    toDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+                    break;
+                    
+                case 'thisweek':
+                    const startOfWeek = new Date(now);
+                    startOfWeek.setDate(startOfWeek.getDate() - startOfWeek.getDay());
+                    fromDate = new Date(startOfWeek.getFullYear(), startOfWeek.getMonth(), startOfWeek.getDate());
+                    toDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+                    break;
+                    
+                case 'lastweek':
+                    const lastWeekEnd = new Date(now);
+                    lastWeekEnd.setDate(lastWeekEnd.getDate() - lastWeekEnd.getDay() - 1);
+                    const lastWeekStart = new Date(lastWeekEnd);
+                    lastWeekStart.setDate(lastWeekStart.getDate() - 6);
+                    fromDate = new Date(lastWeekStart.getFullYear(), lastWeekStart.getMonth(), lastWeekStart.getDate());
+                    toDate = new Date(lastWeekEnd.getFullYear(), lastWeekEnd.getMonth(), lastWeekEnd.getDate(), 23, 59, 59);
+                    break;
+                    
+                case 'thismonth':
+                    fromDate = new Date(now.getFullYear(), now.getMonth(), 1);
+                    toDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+                    break;
+                    
+                case 'lastmonth':
+                    const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                    const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0);
+                    fromDate = lastMonth;
+                    toDate = new Date(lastMonthEnd.getFullYear(), lastMonthEnd.getMonth(), lastMonthEnd.getDate(), 23, 59, 59);
+                    break;
+                    
+                case 'thisyear':
+                    fromDate = new Date(now.getFullYear(), 0, 1);
+                    toDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+                    break;
+                    
+                default:
+                    // Custom range - clear the inputs to let user set manually
+                    dateFromFilter.value = '';
+                    dateToFilter.value = '';
+                    return;
+            }
+            
+            // Set the date inputs
+            if (fromDate) {
+                dateFromFilter.value = fromDate.toISOString().split('T')[0];
+            }
+            if (toDate) {
+                dateToFilter.value = toDate.toISOString().split('T')[0];
+            }
+            
+            // Automatically apply filters when a preset is selected
+            applyFilters();
+        }
+
+        function getMethodBadge(methodId, methodName) {
+            let badgeClass = 'method-unknown';
+            let displayName = methodName || 'Unknown';
+
+            if (methodName === 'issueCertificate') {
+                badgeClass = 'method-issue';
+                displayName = 'Issue';
+            } else if (methodName === 'revokeCertificate') {
+                badgeClass = 'method-revoke';
+                displayName = 'Revoke';
+            } else if (methodName === 'transferCertificate') {
+                badgeClass = 'method-transfer';
+                displayName = 'Transfer';
+            } else if (['addAdmin', 'removeAdmin', 'transferOwnership'].includes(methodName)) {
+                badgeClass = 'method-admin';
+                displayName = methodName.replace(/([A-Z])/g, ' $1').trim();
+            }
+
+            return `<span class="method-badge ${badgeClass}" title="${methodId}">${displayName}</span>`;
+        }
+
+        // Data fetching functions
+        async function fetchTransactionList(address, apiKey) {
+            const url = `${ETHERSCAN_API}?chainid=11155111&module=account&action=txlist&address=${address}&startblock=0&endblock=99999999&sort=desc&apikey=${apiKey}`;
+            const res = await fetch(url);
+            const data = await res.json();
+            return data.status === "1" ? data.result : [];
+        }
+
+        async function loadAllTransactions() {
+            const loading = document.getElementById('transactionsLoading');
+            const content = document.getElementById('transactionsContent');
+
+            loading.style.display = 'block';
+            content.innerHTML = '';
+
+            try {
+                allTransactions = await fetchTransactionList(CONTRACT_ADDRESS, ETHERSCAN_API_KEY);
+
+                if (!allTransactions.length) {
+                    content.innerHTML = '<div class="info-message">No transactions found for this contract.</div>';
+                    return;
+                }
+
+                // Process transactions to extract method names
+                allTransactions = allTransactions.map(tx => {
+                    const methodId = tx.input.slice(0, 10);
+                    const methodName = METHOD_SIGNATURES[methodId] || 'unknown';
+                    return { ...tx, methodId, methodName };
+                });
+
+                filteredTransactions = [...allTransactions];
+                updateStatistics();
+                displayTransactions();
+                updateLastUpdated();
+
+            } catch (err) {
+                console.error('Error loading transactions:', err);
+                content.innerHTML = '<div class="error-message">Error loading transactions. Please try again later.</div>';
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        function updateStatistics() {
+            const stats = {
+                total: filteredTransactions.length,
+                issued: 0,
+                revoked: 0,
+                transferred: 0,
+                admin: 0,
+                uniqueAddresses: new Set()
+            };
+
+            filteredTransactions.forEach(tx => {
+                switch (tx.methodName) {
+                    case 'issueCertificate':
+                        stats.issued++;
+                        break;
+                    case 'revokeCertificate':
+                        stats.revoked++;
+                        break;
+                    case 'transferCertificate':
+                        stats.transferred++;
+                        break;
+                    case 'addAdmin':
+                    case 'removeAdmin':
+                    case 'transferOwnership':
+                        stats.admin++;
+                        break;
+                }
+
+                stats.uniqueAddresses.add(tx.from);
+                if (tx.to && tx.to !== CONTRACT_ADDRESS) {
+                    stats.uniqueAddresses.add(tx.to);
+                }
+            });
+
+            document.getElementById('totalTransactions').textContent = stats.total;
+            document.getElementById('issuedCount').textContent = stats.issued;
+            document.getElementById('revokedCount').textContent = stats.revoked;
+            document.getElementById('transferredCount').textContent = stats.transferred;
+            document.getElementById('adminCount').textContent = stats.admin;
+            document.getElementById('uniqueAddresses').textContent = stats.uniqueAddresses.size;
+        }
+
+        function displayTransactions() {
+            const content = document.getElementById('transactionsContent');
+            const startIndex = (currentPage - 1) * transactionsPerPage;
+            const endIndex = startIndex + transactionsPerPage;
+            const pageTransactions = filteredTransactions.slice(startIndex, endIndex);
+
+            if (!pageTransactions.length) {
+                content.innerHTML = '<div class="info-message">No transactions match the current filters.</div>';
+                document.getElementById('transactionCount').textContent = '0 transactions';
+                return;
+            }
+
+            let html = '<div class="table-container"><table><thead>';
+            html += '<tr><th>Tx Hash</th><th>Method</th><th>Block</th><th>Age</th><th>Date/Time</th><th>From</th><th>To</th><th>Value (ETH)</th><th>Gas Used</th></tr>';
+            html += '</thead><tbody>';
+
+            pageTransactions.forEach(tx => {
+                const methodBadge = getMethodBadge(tx.methodId, tx.methodName);
+                const value = parseFloat(ethers.utils.formatEther(tx.value));
+                const gasUsed = tx.gasUsed || '0';
+
+                html += `<tr>
+          <td>${txLink(tx.hash)}</td>
+          <td>${methodBadge}</td>
+          <td>${tx.blockNumber}</td>
+          <td>${formatTimeAgo(parseInt(tx.timeStamp))}</td>
+          <td>${formatDateTime(parseInt(tx.timeStamp))}</td>
+          <td>${addrLink(tx.from)}</td>
+          <td>${tx.to === CONTRACT_ADDRESS ? 'Contract' : addrLink(tx.to)}</td>
+          <td>${value.toFixed(6)}</td>
+          <td>${gasUsed}</td>
+        </tr>`;
+            });
+
+            html += '</tbody></table></div>';
+            content.innerHTML = html;
+
+            // Update transaction count
+            document.getElementById('transactionCount').textContent =
+                `${filteredTransactions.length} transaction${filteredTransactions.length !== 1 ? 's' : ''}`;
+
+            // Update pagination
+            updatePagination();
+        }
+
+        function updatePagination() {
+            const totalPages = Math.ceil(filteredTransactions.length / transactionsPerPage);
+            const pagination = document.getElementById('pagination');
+
+            if (totalPages <= 1) {
+                pagination.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+
+            // Previous button
+            html += `<button ${currentPage === 1 ? 'disabled' : ''} onclick="goToPage(${currentPage - 1})">Previous</button>`;
+
+            // Page numbers
+            const startPage = Math.max(1, currentPage - 2);
+            const endPage = Math.min(totalPages, currentPage + 2);
+
+            if (startPage > 1) {
+                html += `<button onclick="goToPage(1)">1</button>`;
+                if (startPage > 2) html += `<span>...</span>`;
+            }
+
+            for (let i = startPage; i <= endPage; i++) {
+                html += `<button class="${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+            }
+
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) html += `<span>...</span>`;
+                html += `<button onclick="goToPage(${totalPages})">${totalPages}</button>`;
+            }
+
+            // Next button
+            html += `<button ${currentPage === totalPages ? 'disabled' : ''} onclick="goToPage(${currentPage + 1})">Next</button>`;
+
+            // Page info
+            html += `<span class="pagination-info">Page ${currentPage} of ${totalPages}</span>`;
+
+            pagination.innerHTML = html;
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            displayTransactions();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function applyFilters() {
+            const methodFilter = document.getElementById('methodFilter').value;
+            const addressFilter = document.getElementById('addressFilter').value.trim().toLowerCase();
+            const dateFromFilter = document.getElementById('dateFromFilter').value;
+            const dateToFilter = document.getElementById('dateToFilter').value;
+
+            console.log('Applying filters:', { methodFilter, addressFilter, dateFromFilter, dateToFilter });
+            console.log('Total transactions before filtering:', allTransactions.length);
+
+            filteredTransactions = allTransactions.filter(tx => {
+                // Method filter - now handles individual admin methods
+                if (methodFilter && tx.methodName !== methodFilter) {
+                    return false;
+                }
+
+                // Address filter
+                if (addressFilter) {
+                    const fromMatch = tx.from.toLowerCase().includes(addressFilter);
+                    const toMatch = tx.to && tx.to.toLowerCase().includes(addressFilter);
+                    if (!fromMatch && !toMatch) {
+                        return false;
+                    }
+                }
+
+                // Date filters
+                const txDate = new Date(parseInt(tx.timeStamp) * 1000);
+                
+                if (dateFromFilter) {
+                    const fromDate = new Date(dateFromFilter + 'T00:00:00');
+                    if (txDate < fromDate) {
+                        console.log('Transaction filtered out by fromDate:', {
+                            txHash: tx.hash.slice(0, 10),
+                            txDate: txDate.toISOString(),
+                            fromDate: fromDate.toISOString()
+                        });
+                        return false;
+                    }
+                }
+                
+                if (dateToFilter) {
+                    const toDate = new Date(dateToFilter + 'T23:59:59.999');
+                    if (txDate > toDate) {
+                        console.log('Transaction filtered out by toDate:', {
+                            txHash: tx.hash.slice(0, 10),
+                            txDate: txDate.toISOString(),
+                            toDate: toDate.toISOString()
+                        });
+                        return false;
+                    }
+                }
+
+                return true;
+            });
+
+            console.log('Filtered transactions count:', filteredTransactions.length);
+            
+            currentPage = 1;
+            updateStatistics();
+            displayTransactions();
+        }
+
+        function clearFilters() {
+            document.getElementById('methodFilter').value = '';
+            document.getElementById('addressFilter').value = '';
+            document.getElementById('dateRangeFilter').value = '';
+            document.getElementById('dateFromFilter').value = '';
+            document.getElementById('dateToFilter').value = '';
+
+            filteredTransactions = [...allTransactions];
+            currentPage = 1;
+            updateStatistics();
+            displayTransactions();
+        }
+
+        function exportData() {
+            if (!filteredTransactions.length) {
+                alert('No data to export');
+                return;
+            }
+
+            // Create CSV content
+            let csv = 'Tx Hash,Method,Block Number,Timestamp,From,To,Value (ETH),Gas Used\n';
+
+            filteredTransactions.forEach(tx => {
+                const timestamp = formatDateTime(parseInt(tx.timeStamp));
+                const fromAddr = tx.from;
+                const toAddr = tx.to === CONTRACT_ADDRESS ? 'Contract' : tx.to;
+                const value = parseFloat(ethers.utils.formatEther(tx.value));
+                const gasUsed = tx.gasUsed || '0';
+
+                csv += `${tx.hash},${tx.methodName},${tx.blockNumber},${timestamp},${fromAddr},${toAddr},${value},${gasUsed}\n`;
+            });
+
+            // Create download link
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `transactions_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function updateLastUpdated() {
+            const now = new Date();
+            document.getElementById('lastUpdated').textContent = `Last updated: ${now.toLocaleTimeString()}`;
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            loadAllTransactions();
+
+            // Add event listeners to reset dropdown when date inputs are manually changed
+            document.getElementById('dateFromFilter').addEventListener('change', () => {
+                document.getElementById('dateRangeFilter').value = '';
+            });
+            
+            document.getElementById('dateToFilter').addEventListener('change', () => {
+                document.getElementById('dateRangeFilter').value = '';
+            });
+
+            // Auto-refresh every 30 seconds
+            setInterval(() => {
+                loadAllTransactions();
+            }, 30000);
+        });
+    </script>
+</body>
+
+</html>
